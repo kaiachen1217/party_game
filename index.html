@@ -1,0 +1,387 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2685.5">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!doctype html&gt;</p>
+<p class="p1">&lt;html lang="zh-Hant"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta charset="utf-8" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;title&gt;下午茶派對小遊戲（上限 25 人）&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;style&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>:root { --bg: #111318; --card: #1c202a; --text: #f3f5f8; --muted: #9aa3b2; --accent: #4f8cff; --green: #22c55e; --red: #ef4444; --amber: #f59e0b; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>* { box-sizing: border-box; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: 16px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.box { width: 100%; max-width: 920px; background: var(--card); border-radius: 16px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.35); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>h1, h2, h3 { margin: 0 0 12px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.muted { color: var(--muted); font-size: 14px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>input, select, button { font-size: 16px; padding: 12px 14px; border-radius: 12px; border: 1px solid #303746; background: #12151c; color: var(--text); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>button { cursor: pointer; font-weight: 700; border: none; background: var(--accent); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>button.secondary { background: #2c3344; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>button.green { background: var(--green); color: #08180d; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>button.red { background: var(--red); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>button:disabled { opacity: .45; cursor: not-allowed; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.hidden { display: none !important; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.signal { height: 140px; border-radius: 18px; display: flex; align-items: center; justify-content: center; font-size: 40px; font-weight: 900; margin: 14px 0; letter-spacing: 2px; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.signal.red { background: var(--red); color: #fff; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.signal.green { background: var(--green); color: #06210f; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.signal.wait { background: #333a4b; color: var(--muted); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.player-btn { width: 100%; height: 220px; font-size: 32px; border-radius: 24px; margin-top: 12px; touch-action: manipulation; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.bar-wrap { background: #10131a; border-radius: 999px; height: 18px; overflow: hidden; flex: 1; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.bar { height: 100%; background: var(--green); width: 0%; transition: width .15s linear; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.p-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.p-name { width: 120px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.beat-pad { width: 100%; height: 220px; border-radius: 24px; font-size: 28px; background: #273043; border: 4px solid #4f8cff; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.beat-pad.hit-window { background: var(--amber); color: #1b1200; border-color: #fff; }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.toast { margin-top: 10px; min-height: 24px; font-weight: 700; color: var(--amber); }</p>
+<p class="p1"><span class="Apple-converted-space">    </span>.leaderboard { margin-top: 16px; border-top: 1px solid #2d3444; padding-top: 12px; }</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/style&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- 入口 --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="lobby" class="box"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;h1&gt;下午茶派對小遊戲&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;p class="muted"&gt;上限 25 人・免安裝・支援手機當控制器&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="row" style="margin-bottom:12px;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;input id="roomInput" placeholder="房號（例：FRIDAY）" value="FRIDAY" style="flex:1;min-width:180px;" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="btnHost"&gt;我是主持人（大螢幕）&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;input id="nameInput" placeholder="你的暱稱（例：阿明）" style="flex:1;min-width:180px;" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="btnJoin" class="green"&gt;我是玩家（手機進房）&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="lobbyMsg" class="toast"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- 主持人畫面 --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="hostView" class="box hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="row" style="justify-content:space-between;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2&gt;房號：&lt;span id="hostRoom"&gt;&lt;/span&gt;（&lt;span id="playerCount"&gt;0&lt;/span&gt; / 25 人）&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div id="shareUrl" class="muted"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div class="row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;select id="modeSelect"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;option value="traffic"&gt;紅綠燈衝刺&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;option value="rhythm"&gt;節奏拍點接龍&lt;/option&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button id="btnStart" class="green"&gt;開始本局&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;button id="btnReset" class="secondary"&gt;重置分數&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="hostSignal" class="signal wait"&gt;準備中&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="muted" id="hostStatus"&gt;等待玩家加入...&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="leaderboard"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;h3&gt;即時進度 / 排行榜&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="hostList"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;!-- 玩家畫面 --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;div id="playerView" class="box hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div class="row" style="justify-content:space-between;"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;h2 id="pTitle"&gt;&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="muted"&gt;模式：&lt;span id="pMode"&gt;&lt;/span&gt;｜分數：&lt;span id="pScore"&gt;0&lt;/span&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="btnSound" class="secondary"&gt;音效：開&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="pTrafficArea"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;div id="pSignal" class="signal wait"&gt;等主持人開始&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="btnDash" class="player-btn green" disabled&gt;衝刺！&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="pRhythmArea" class="hidden"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>&lt;button id="btnBeat" class="beat-pad" disabled&gt;等拍點亮起再點！&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="pMsg" class="toast"&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;script type="module"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";</p>
+<p class="p1"><span class="Apple-converted-space">    </span>import { getDatabase, ref, set, update, onValue, get, child } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-database.js";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const MAX_PLAYERS = 25;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const firebaseConfig = {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>apiKey: "AlzaSyDXrqlYb3vX_r9q9I3SBVpKro99sHu0mfo",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>authDomain: "office-party-game.firebaseapp.com",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>databaseURL: "https://office-party-game-default-rtdb.asia-southeast1.firebasedatabase.app",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>projectId: "office-party-game",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>storageBucket: "office-party-game.firebasestorage.app",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>messagingSenderId: "121910398433",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>appId: "1:121910398433:web:8048dcc62e5f23070d96a0",</p>
+<p class="p1"><span class="Apple-converted-space">      </span>measurementId: "G-6XT9S9ZJQ"</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const app = initializeApp(firebaseConfig);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>const db = getDatabase(app);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const $ = (id) =&gt; document.getElementById(id);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let roomId = "", role = "", playerId = "", soundOn = true;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let gameState = { mode: "traffic", status: "idle", light: "wait", lightChangedAt: 0, roundId: 0 };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let players = {};</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let localScore = 0, localPos = 0, lastSentScore = 0;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>let beatTimer = null, hitWindow = false, beatCount = 0, hostLoop = null;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function beep(freq = 660, duration = 0.09) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!soundOn) return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const ctx = new (window.AudioContext || window.webkitAudioContext)();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const osc = ctx.createOscillator();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const gain = ctx.createGain();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>osc.frequency.value = freq;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>gain.gain.value = 0.08;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>osc.connect(gain); gain.connect(ctx.destination);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>osc.start(); osc.stop(ctx.currentTime + duration);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} catch {}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>const params = new URLSearchParams(location.search);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>if (params.get("room")) $("roomInput").value = params.get("room").toUpperCase();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function showView(id) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>["lobby", "hostView", "playerView"].forEach(v =&gt; $(v).classList.add("hidden"));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$(id).classList.remove("hidden");</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>$("btnSound").onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>soundOn = !soundOn;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("btnSound").textContent = `音效：${soundOn ? "開" : "關"}`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>$("btnHost").onclick = async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>roomId = ($("roomInput").value || "FRIDAY").trim().toUpperCase();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>role = "host";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const snap = await get(child(ref(db), `rooms/${roomId}/state`));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!snap.exists()) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>await set(ref(db, `rooms/${roomId}/state`), { mode: "traffic", status: "idle", light: "wait", lightChangedAt: Date.now(), roundId: 0 });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("hostRoom").textContent = roomId;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const share = `${location.origin}${location.pathname}?room=${encodeURIComponent(roomId)}`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("shareUrl").textContent = `玩家連結：${share}`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>showView("hostView");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>listenRoom();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>$("btnJoin").onclick = async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>roomId = ($("roomInput").value || "FRIDAY").trim().toUpperCase();</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const name = ($("nameInput").value || "").trim().slice(0, 12);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!name) { $("lobbyMsg").textContent = "請先輸入暱稱"; return; }</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const playersSnap = await get(ref(db, `rooms/${roomId}/players`));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const current = playersSnap.val() || {};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>playerId = localStorage.getItem(`pid_${roomId}`) || ("p_" + Math.random().toString(36).slice(2, 9));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>localStorage.setItem(`pid_${roomId}`, playerId);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!current[playerId] &amp;&amp; Object.keys(current).length &gt;= MAX_PLAYERS) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>$("lobbyMsg").textContent = "本局已滿 25 人，下一局再一起玩！";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>role = "player";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>await set(ref(db, `rooms/${roomId}/players/${playerId}`), {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>name, score: current[playerId]?.score || 0, pos: current[playerId]?.pos || 0, updatedAt: Date.now()</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("pTitle").textContent = `${name}（房號 ${roomId}）`;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>showView("playerView");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>listenRoom();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function listenRoom() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>onValue(ref(db, `rooms/${roomId}/state`), (snap) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!snap.exists()) return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>gameState = snap.val();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (role === "host") {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>$("modeSelect").value = gameState.mode;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>renderHostSignal();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>renderPlayerMode();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>onValue(ref(db, `rooms/${roomId}/players`), (snap) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>players = snap.val() || {};</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (role === "host") renderHostList();</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (role === "player" &amp;&amp; players[playerId]) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>localScore = players[playerId].score || 0;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>localPos = players[playerId].pos || 0;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>$("pScore").textContent = localScore;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>});</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function renderHostSignal() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const el = $("hostSignal");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>el.className = "signal " + (gameState.status !== "playing" ? "wait" : gameState.light);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (gameState.status !== "playing") {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>el.textContent = gameState.status === "ended" ? "本局結束" : "準備中";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else if (gameState.mode === "traffic") {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>el.textContent = gameState.light === "green" ? "綠燈衝刺！" : "紅燈停手！";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>el.textContent = "節奏拍點中（65 BPM）";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function renderHostList() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const arr = Object.entries(players).map(([id, v]) =&gt; ({ id, ...v }));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("playerCount").textContent = arr.length;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>arr.sort((a, b) =&gt; (b.score || 0) - (a.score || 0));</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("hostList").innerHTML = arr.map((p, i) =&gt; `</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;div class="p-row"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="width:28px;"&gt;#${i + 1}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="p-name"&gt;${escapeHtml(p.name)}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div class="bar-wrap"&gt;&lt;div class="bar" style="width:${Math.min(100, p.score || 0)}%"&gt;&lt;/div&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>&lt;div style="width:56px;text-align:right;font-weight:700;"&gt;${p.score || 0}&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>`).join("") || `&lt;div class="muted"&gt;尚無玩家加入&lt;/div&gt;`;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>$("modeSelect").onchange = async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>await update(ref(db, `rooms/${roomId}/state`), { mode: $("modeSelect").value, status: "idle", light: "wait" });</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>$("btnReset").onclick = async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const updates = {};</p>
+<p class="p1"><span class="Apple-converted-space">      </span>Object.keys(players).forEach(id =&gt; { updates[`rooms/${roomId}/players/${id}/score`] = 0; updates[`rooms/${roomId}/players/${id}/pos`] = 0; });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>await update(ref(db), updates);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>$("btnStart").onclick = async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>clearInterval(hostLoop);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const mode = $("modeSelect").value;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const roundId = (gameState.roundId || 0) + 1;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>await update(ref(db, `rooms/${roomId}/state`), { mode, status: "playing", light: "green", lightChangedAt: Date.now(), roundId });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>beep(880, 0.15);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>let elapsed = 0;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const duration = 25;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>hostLoop = setInterval(async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>elapsed++;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>$("hostStatus").textContent = `進行中：剩餘 ${Math.max(0, duration - elapsed)} 秒`;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (mode === "traffic" &amp;&amp; elapsed % 3 === 0) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>const nextLight = Math.random() &lt; 0.52 ? "red" : "green";</p>
+<p class="p1"><span class="Apple-converted-space">          </span>await update(ref(db, `rooms/${roomId}/state`), { light: nextLight, lightChangedAt: Date.now() });</p>
+<p class="p1"><span class="Apple-converted-space">          </span>beep(nextLight === "green" ? 780 : 280, 0.12);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (elapsed &gt;= duration) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>clearInterval(hostLoop);</p>
+<p class="p1"><span class="Apple-converted-space">          </span>await update(ref(db, `rooms/${roomId}/state`), { status: "ended", light: "wait" });</p>
+<p class="p1"><span class="Apple-converted-space">          </span>$("hostStatus").textContent = "本局結束！可切換模式或再來一局。";</p>
+<p class="p1"><span class="Apple-converted-space">          </span>beep(520, 0.3);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}, 1000);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function renderPlayerMode() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const isTraffic = gameState.mode === "traffic";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("pMode").textContent = isTraffic ? "紅綠燈衝刺" : "節奏拍點接龍";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("pTrafficArea").classList.toggle("hidden", !isTraffic);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("pRhythmArea").classList.toggle("hidden", isTraffic);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const playing = gameState.status === "playing";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("btnDash").disabled = !playing;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("btnBeat").disabled = !playing;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (isTraffic) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const el = $("pSignal");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (!playing) {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>el.className = "signal wait";</p>
+<p class="p1"><span class="Apple-converted-space">          </span>el.textContent = gameState.status === "ended" ? "本局結束" : "等主持人開始";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else if (gameState.light === "green") {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>el.className = "signal green";</p>
+<p class="p1"><span class="Apple-converted-space">          </span>el.textContent = "綠燈！狂點";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>el.className = "signal red";</p>
+<p class="p1"><span class="Apple-converted-space">          </span>el.textContent = "紅燈！別按";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>startLocalRhythm(playing);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>$("btnDash").onclick = async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (gameState.status !== "playing") return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>const sinceChange = Date.now() - (gameState.lightChangedAt || 0);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (gameState.light === "green" || sinceChange &lt; 400) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>localScore += 2;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>beep(740, 0.05);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>$("pMsg").textContent = "衝刺 +2";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>localScore = Math.max(0, localScore - 6);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>beep(220, 0.14);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>$("pMsg").textContent = "紅燈違規！扣 6 分";</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("pScore").textContent = localScore;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>syncScore();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function startLocalRhythm(playing) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>clearInterval(beatTimer);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>hitWindow = false;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("btnBeat").classList.remove("hit-window");</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (!playing) return;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">      </span>const intervalMs = Math.round(60000 / 65);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>beatTimer = setInterval(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>beatCount++;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>hitWindow = true;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>$("btnBeat").classList.add("hit-window");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>$("btnBeat").textContent = "拍點亮起！快點！";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>beep(880, 0.07);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>setTimeout(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">          </span>hitWindow = false;</p>
+<p class="p1"><span class="Apple-converted-space">          </span>$("btnBeat").classList.remove("hit-window");</p>
+<p class="p1"><span class="Apple-converted-space">          </span>$("btnBeat").textContent = "等待下一拍...";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}, 420);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}, intervalMs);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>$("btnBeat").onclick = () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (gameState.status !== "playing") return;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>if (hitWindow) {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>hitWindow = false;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>localScore += 5;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>$("btnBeat").classList.remove("hit-window");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>$("pMsg").textContent = "命中拍點 +5！";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>beep(1040, 0.08);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>} else {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>$("pMsg").textContent = "Miss（不在拍點內）";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>beep(260, 0.08);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}</p>
+<p class="p1"><span class="Apple-converted-space">      </span>$("pScore").textContent = localScore;</p>
+<p class="p1"><span class="Apple-converted-space">      </span>syncScore();</p>
+<p class="p1"><span class="Apple-converted-space">    </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>let syncTimer = null;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>function syncScore() {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>clearTimeout(syncTimer);</p>
+<p class="p1"><span class="Apple-converted-space">      </span>syncTimer = setTimeout(async () =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">        </span>if (localScore === lastSentScore || !playerId) return;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>lastSentScore = localScore;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>await update(ref(db, `rooms/${roomId}/players/${playerId}`), { score: localScore, updatedAt: Date.now() });</p>
+<p class="p1"><span class="Apple-converted-space">      </span>}, 250);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>function escapeHtml(s) {</p>
+<p class="p1"><span class="Apple-converted-space">      </span>return String(s).replace(/[&amp;&lt;&gt;"']/g, m =&gt; ({ "&amp;":"&amp;amp;","&lt;":"&amp;lt;","&gt;":"&amp;gt;",'"':"&amp;quot;","'":"&amp;#39;" }[m]));</p>
+<p class="p1"><span class="Apple-converted-space">    </span>}</p>
+<p class="p1"><span class="Apple-converted-space">  </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
