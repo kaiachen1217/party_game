@@ -41,11 +41,11 @@
     <p class="muted">上限 25 人・免安裝・支援手機當控制器</p>
     <div class="row" style="margin-bottom:12px;">
       <input id="roomInput" placeholder="房號（例：FRIDAY）" value="FRIDAY" style="flex:1;min-width:180px;" />
-      <button id="btnHost">我是主持人（大螢幕）</button>
+      <button id="btnHost" type="button">我是主持人（大螢幕）</button>
     </div>
     <div class="row">
       <input id="nameInput" placeholder="你的暱稱（例：阿明）" style="flex:1;min-width:180px;" />
-      <button id="btnJoin" class="green">我是玩家（手機進房）</button>
+      <button id="btnJoin" type="button" class="green">我是玩家（手機進房）</button>
     </div>
     <div id="lobbyToast" class="toast"></div>
   </div>
@@ -58,10 +58,10 @@
         <div id="hostCount" class="muted">線上人數：0 / 25</div>
       </div>
       <div class="row">
-        <button id="btnModeDash" class="secondary">紅綠燈衝刺</button>
-        <button id="btnModeBeat" class="secondary">節拍接力</button>
-        <button id="btnStartRound" class="green">開始本局</button>
-        <button id="btnResetScores" class="red">重置分數</button>
+        <button id="btnModeDash" type="button" class="secondary">紅綠燈衝刺</button>
+        <button id="btnModeBeat" type="button" class="secondary">節拍接力</button>
+        <button id="btnStartRound" type="button" class="green">開始本局</button>
+        <button id="btnResetScores" type="button" class="red">重置分數</button>
       </div>
     </div>
     <div id="hostSignal" class="signal wait">準備中</div>
@@ -81,19 +81,29 @@
       <div id="playerStatus" class="muted">等待主持人</div>
     </div>
     <div id="dashController">
-      <button id="btnDashTap" class="player-btn green" disabled>等綠燈再按！</button>
+      <button id="btnDashTap" type="button" class="player-btn green" disabled>等綠燈再按！</button>
     </div>
     <div id="beatController" class="hidden">
-      <button id="btnBeatTap" class="beat-pad" disabled>跟著節拍點！</button>
+      <button id="btnBeatTap" type="button" class="beat-pad" disabled>跟著節拍點！</button>
     </div>
     <div id="playerToast" class="toast"></div>
   </div>
 
+  <script>
+    window.addEventListener("error", (e) => {
+      const el = document.getElementById("lobbyToast");
+      if (el) el.textContent = "腳本錯誤：" + (e.message || "請檢查設定");
+    });
+    window.addEventListener("unhandledrejection", (e) => {
+      const el = document.getElementById("lobbyToast");
+      if (el) el.textContent = "連線錯誤：" + (e.reason?.code || e.reason?.message || "請檢查 Firebase 設定");
+    });
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, update, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, update, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-    // 請替換為你的 Firebase Realtime Database 設定
     const firebaseConfig = {
       apiKey: "AIzaSyDXrqIYb3vX_r9q9I3SBVpKro99sHu0mfo",
       authDomain: "office-party-game.firebaseapp.com",
@@ -101,7 +111,7 @@
       projectId: "office-party-game",
       storageBucket: "office-party-game.firebasestorage.app",
       messagingSenderId: "121910398433",
-      appId: "1:121910398433:web:8048dcc62e5f23070d96a0"
+      appId: "1:121910398433:web:8048dcc62e5f23070d96a0",
       measurementId: "G-6XT9S9Z9JQ"
     };
 
@@ -124,7 +134,6 @@
 
     let roomState = { mode: "dash", phase: "idle", signal: "wait", roundId: 0 };
     let beatTimer = null;
-    let lastDashRound = 0;
 
     function roomRef(path = "") {
       return ref(db, `rooms/${currentRoom}${path ? "/" + path : ""}`);
@@ -132,149 +141,46 @@
 
     document.getElementById("btnHost").onclick = async () => {
       currentRoom = (roomInput.value || "FRIDAY").trim().toUpperCase();
-      lobby.classList.add("hidden");
-      hostView.classList.remove("hidden");
-      document.getElementById("hostRoomTitle").textContent = `房間：${currentRoom}`;
-      await update(roomRef(), { mode: roomState.mode || "dash", phase: "idle", signal: "wait" });
-      listenHost();
+      lobbyToast.textContent = "連線中...";
+      try {
+        await update(roomRef("state"), { mode: roomState.mode || "dash", phase: "idle", signal: "wait" });
+        lobbyToast.textContent = "";
+        lobby.classList.add("hidden");
+        hostView.classList.remove("hidden");
+        document.getElementById("hostRoomTitle").textContent = `房間：${currentRoom}`;
+        listenHost();
+      } catch (err) {
+        lobbyToast.textContent = `開房失敗：${err?.code || err?.message || "請檢查 Firebase Rules"}`;
+      }
     };
 
     document.getElementById("btnJoin").onclick = async () => {
       const name = (document.getElementById("nameInput").value || "").trim().slice(0, 12);
       currentRoom = (roomInput.value || "FRIDAY").trim().toUpperCase();
       if (!name) { lobbyToast.textContent = "請先輸入暱稱"; return; }
+      lobbyToast.textContent = "連線中...";
 
-      let joined = false;
-      await runTransaction(roomRef("players"), (players) => {
-        const map = players || {};
-        const count = Object.keys(map).length;
-        if (!map[playerId] && count >= MAX_PLAYERS) return players;
-        map[playerId] = { name, score: map[playerId]?.score || 0, progress: map[playerId]?.progress || 0, updatedAt: Date.now() };
-        joined = true;
-        return map;
-      });
-
-      if (!joined) { lobbyToast.textContent = "房間已滿 25 人"; return; }
-      lobby.classList.add("hidden");
-      playerView.classList.remove("hidden");
-      document.getElementById("playerTitle").textContent = `${name}（${currentRoom}）`;
-      listenPlayer();
-    };
-
-    function listenHost() {
-      onValue(roomRef(), (snap) => {
-        const data = snap.val() || {};
-        roomState = { ...roomState, ...(data.state || {}) };
-        const players = data.players || {};
-        const list = Object.entries(players).map(([id, v]) => ({ id, ...v })).sort((a, b) => (b.score || 0) - (a.score || 0));
-        document.getElementById("hostCount").textContent = `線上人數：${list.length} / ${MAX_PLAYERS}`;
-
-        const sigEl = document.getElementById("hostSignal");
-        const modeLabel = roomState.mode === "beat" ? "節拍接力" : "紅綠燈衝刺";
-        if (roomState.signal === "green") {
-          sigEl.className = "signal green";
-          sigEl.textContent = `${modeLabel}・綠燈衝刺！`;
-        } else if (roomState.signal === "red") {
-          sigEl.className = "signal red";
-          sigEl.textContent = `${modeLabel}・紅燈停手！`;
-        } else {
-          sigEl.className = "signal wait";
-          sigEl.textContent = `${modeLabel}・等待開始`;
-        }
-
-        const wrap = document.getElementById("hostPlayers");
-        wrap.innerHTML = "";
-        const maxScore = Math.max(100, ...list.map(p => p.score || 0));
-        list.forEach((p, idx) => {
-          const pct = Math.min(100, Math.round(((p.score || 0) / maxScore) * 100));
-          const row = document.createElement("div");
-          row.className = "p-row";
-          row.innerHTML = `<div class="p-name">#${idx + 1} ${escapeHtml(p.name)}</div><div class="bar-wrap"><div class="bar" style="width:${pct}%"></div></div><div>${p.score || 0} 分</div>`;
-          wrap.appendChild(row);
+      try {
+        const res = await runTransaction(roomRef("players"), (players) => {
+          const map = (players && typeof players === "object") ? players : {};
+          const count = Object.keys(map).length;
+          if (!map[playerId] && count >= MAX_PLAYERS) return;
+          map[playerId] = {
+            name,
+            score: map[playerId]?.score || 0,
+            progress: map[playerId]?.progress || 0,
+            updatedAt: Date.now()
+          };
+          return map;
         });
-      });
-    }
 
-    document.getElementById("btnModeDash").onclick = () => update(roomRef("state"), { mode: "dash", phase: "idle", signal: "wait" });
-    document.getElementById("btnModeBeat").onclick = () => update(roomRef("state"), { mode: "beat", phase: "idle", signal: "wait" });
-
-    document.getElementById("btnResetScores").onclick = async () => {
-      const snap = await new Promise(r => onValue(roomRef("players"), s => r(s), { onlyOnce: true }));
-      const players = snap.val() || {};
-      const updates = {};
-      Object.keys(players).forEach(id => { updates[`players/${id}/score`] = 0; });
-      await update(roomRef(), updates);
-    };
-
-    document.getElementById("btnStartRound").onclick = async () => {
-      clearInterval(beatTimer);
-      const roundId = Date.now();
-      await update(roomRef("state"), { phase: "playing", signal: "red", roundId, beatActive: false });
-      if (roomState.mode === "dash") {
-        setTimeout(() => update(roomRef("state"), { signal: "green" }), 1200 + Math.random() * 1800);
-        setTimeout(() => update(roomRef("state"), { signal: "red", phase: "ended" }), 7200);
-      } else {
-        let beats = 0;
-        beatTimer = setInterval(async () => {
-          beats++;
-          const active = beats % 2 === 1;
-          await update(roomRef("state"), { signal: active ? "green" : "wait", beatActive: active, beatSeq: beats });
-          if (beats >= 12) {
-            clearInterval(beatTimer);
-            await update(roomRef("state"), { signal: "wait", beatActive: false, phase: "ended" });
-          }
-        }, 900);
-      }
-    };
-
-    function listenPlayer() {
-      onValue(roomRef("state"), (snap) => {
-        roomState = { ...roomState, ...(snap.val() || {}) };
-        const isBeat = roomState.mode === "beat";
-        document.getElementById("dashController").classList.toggle("hidden", isBeat);
-        document.getElementById("beatController").classList.toggle("hidden", !isBeat);
-
-        const dashBtn = document.getElementById("btnDashTap");
-        const beatBtn = document.getElementById("btnBeatTap");
-        const statusEl = document.getElementById("playerStatus");
-
-        if (roomState.phase === "playing" && roomState.signal === "green") {
-          dashBtn.disabled = false;
-          dashBtn.textContent = "衝刺！狂點！";
-          statusEl.textContent = "綠燈中";
-        } else {
-          dashBtn.disabled = true;
-          dashBtn.textContent = roomState.phase === "ended" ? "本局結束，等下一局" : "紅燈／等待中";
-          statusEl.textContent = roomState.phase === "ended" ? "已結算" : "等待中";
+        if (!res.committed) {
+          lobbyToast.textContent = "無法進房（可能已滿 25 人或連線被取消）";
+          return;
         }
 
-        const hit = roomState.phase === "playing" && !!roomState.beatActive;
-        beatBtn.disabled = !hit;
-        beatBtn.classList.toggle("hit-window", hit);
-        beatBtn.textContent = hit ? "現在點！" : "等節拍亮起";
-      });
-
-      onValue(roomRef(`players/${playerId}/score`), (snap) => {
-        document.getElementById("playerScore").textContent = `分數：${snap.val() || 0}`;
-      });
-    }
-
-    document.getElementById("btnDashTap").onclick = async () => {
-      if (roomState.signal !== "green") return;
-      lastDashRound = roomState.roundId;
-      await runTransaction(roomRef(`players/${playerId}/score`), (s) => (s || 0) + 10);
-      document.getElementById("playerToast").textContent = "+10 分";
-    };
-
-    document.getElementById("btnBeatTap").onclick = async () => {
-      if (!roomState.beatActive) return;
-      await runTransaction(roomRef(`players/${playerId}/score`), (s) => (s || 0) + 25);
-      document.getElementById("playerToast").textContent = "拍點命中 +25 分！";
-    };
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    }
-  </script>
-</body>
-</html>
+        lobbyToast.textContent = "";
+        lobby.classList.add("hidden");
+        playerView.classList.remove("hidden");
+        document.getElementById("playerTitle").textContent = `${name}（${currentRoom}）`;
+        listenPlayer();
